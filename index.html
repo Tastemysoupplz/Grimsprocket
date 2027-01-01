@@ -49,7 +49,7 @@ h2{font-size:clamp(44px,6.4vw,80px)}h3{font-size:32px}p{margin:0;max-width:60ch}
 .screen video,.screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .screen img{transition:opacity .25s}.screen.run img{opacity:0;transition:none}
 .hero .screen::after{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(transparent,var(--night));pointer-events:none}
-.hero .loud{z-index:2}#intro .loud,#title .loud{top:10px;bottom:auto}#title .loud{right:auto;left:10px}
+.hero .loud{z-index:2}#intro .loud{top:10px;bottom:auto}
 .hero .say{position:absolute;inset:auto 0 clamp(20px,3.4vw,44px);z-index:2;padding:0 var(--g);text-align:center}
 .hero p{font-size:clamp(18px,1.7vw,23px);margin:0 auto 18px;text-wrap:balance}.go{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
 @media(max-width:900px){.hero .say{position:static;padding:22px var(--g) 34px}.hero .screen::after{height:22%}}
@@ -71,6 +71,7 @@ h2{font-size:clamp(44px,6.4vw,80px)}h3{font-size:32px}p{margin:0;max-width:60ch}
 #mercs{background:var(--teal);border-top:6px solid var(--ink)}
 .show{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,4.6vw,68px);align-items:center}
 .show p{margin-top:16px;font-size:20px}.show p:first-of-type{margin-top:0}.show .btn{margin-top:26px}
+.play{position:absolute;inset:0;width:100%;padding:12px;border:0;background:none;cursor:pointer;display:flex;align-items:flex-start;justify-content:flex-start}.play span{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 16px;border:3px solid var(--ink);border-radius:5px;background:var(--gold);color:var(--ink);font:700 18px/1.2 Barlow,sans-serif}.play span::before{content:"";border:7px solid transparent;border-left:12px solid var(--ink);border-right:0}.play:hover span{background:#ffc654}.play:focus-visible{outline-offset:-6px}#opening{z-index:2;background:#000;object-fit:contain}#opening[hidden],.play[hidden]{display:none}
 .show .screen{aspect-ratio:16/9;border:6px solid var(--ink);box-shadow:0 12px 0 var(--ink);border-radius:5px;background:#183f40}
 @media(max-width:900px){.show{grid-template-columns:minmax(0,1fr)}}
 .stage{position:relative;container-type:size;height:clamp(300px,50vw,800px);overflow:hidden;background:url(img/meadow.webp) 50% 70%/cover;border-block:6px solid var(--ink)}
@@ -96,7 +97,7 @@ h2{font-size:clamp(44px,6.4vw,80px)}h3{font-size:32px}p{margin:0;max-width:60ch}
 </style>
 <section id="mercs" aria-labelledby="h-m">
 <div class="band"><div class="in show">
-<div class="screen" id="title"><video src="video/mercs-title.mp4" muted playsinline preload="metadata" width="1280" height="720" aria-label="The Mercs and Bolts title slams together and a sword drops through it"></video><img src="img/mercs-title.webp" width="1280" height="720" alt="Mercs and Bolts"><button class="loud" type="button">Play with sound</button></div>
+<div class="screen" id="title"><video src="video/mercs-title.mp4" muted playsinline preload="metadata" width="1280" height="720" aria-label="The Mercs and Bolts title slams together and a sword drops through it"></video><img src="img/mercs-title.webp" width="1280" height="720" alt="Mercs and Bolts"><video id="opening" preload="none" playsinline controls hidden width="1280" height="720" src="video/mercs-opening.mp4" aria-label="The Mercs and Bolts opening, with theme song"></video><button class="play" id="play" type="button"><span>Play the opening</span></button></div>
 <div><h2 class="vh" id="h-m">Mercs and Bolts</h2>
 <p>Ashley and Zerk wake up in the grass with spears in their faces. The spears belong to the Clockwork Federation. The Federation belongs to a very loud king with a very tiny crown, and he has a job for them.</p>
 <p><strong>Clockwork King</strong> is the first story, and it runs about eight and a half minutes. It’s an adult cartoon, so expect swearing and at least one prostate. It’s coming to YouTube.</p>
@@ -151,8 +152,9 @@ const LINES={"ashley":[["ashley1","Who’s this dickhead?",[0,0,5,1,103,2,115,1,
 LINES.mom=[[,"(She’s a cloud, sweetie. She can’t talk.)",[]]];
 
 // One sound at a time.
-let now=null,stop=()=>{};const hush=()=>{stop();stop=()=>{};$$('video').forEach(v=>v.muted=true)};
-$$('.screen').forEach(s=>{const v=s.querySelector('video'),b=s.querySelector('.loud');b.addEventListener('click',()=>{hush();v.currentTime=0;v.muted=false;s.classList.add('run');v.play().catch(()=>s.classList.remove('run'))})});
+let now=null,stop=()=>{};const hush=()=>{stop();stop=()=>{};$$('video').forEach(v=>v.id==='opening'?v.pause():v.muted=true)};
+const op=$('#opening'),pb=$('#play');pb.addEventListener('click',()=>{hush();op.hidden=false;pb.hidden=true;op.currentTime=0;op.play().catch(()=>{});op.focus()});op.addEventListener('ended',()=>{if(document.fullscreenElement)document.exitFullscreen();op.hidden=true;pb.hidden=false});
+[$('#intro')].forEach(s=>{const v=s.querySelector('video'),b=s.querySelector('.loud');b.addEventListener('click',()=>{hush();v.currentTime=0;v.muted=false;s.classList.add('run');v.play().catch(()=>s.classList.remove('run'))})});
 const t=$('#title'),tv=t.querySelector('video');
 if(!calm){const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();tv.addEventListener('playing',()=>t.classList.add('run'),{once:true});tv.play().catch(()=>{})}},{threshold:.5});io.observe(t)}
 
