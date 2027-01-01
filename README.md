@@ -1,3 +1,3 @@
 # Grimsprocket Studios
 
-The whole site is `index.html`. To add video and social links, find `PASTE YOUR LINKS HERE` near the bottom and put each link between the quotes.
+The website at www.grimsprocket.com. The page is `index.html`; pictures are in `img`, voice clips in `voice`, intros in `video`.
